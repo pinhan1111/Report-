@@ -55,6 +55,16 @@ df, pastry_m, targets = load_and_clean()
 
 if page == "1. 資料清理與問題解決":
     st.title("一、資料分析過程：面臨問題與解決方案")
+    st.subheader("👥 團隊分工表")
+    division_df = pd.DataFrame([
+        {"學號": "U1331027", "姓名": "謝采嬅", "負責項目": "資料前處理、跨表合併與欄位清洗（第 1 章）"},
+        {"學號": "U1231107", "姓名": "洪梓筌", "負責項目": "各門市營運績效與目標達成率分析（第 2 章）"},
+        {"學號": "U1331223", "姓名": "邱楓", "負責項目": "點心存貨盤點與報廢率診斷（第 3 章）"},
+        {"學號": "U1331212", "姓名": "王品涵", "負責項目": "時段毛利結構、購物籃關聯規則與 Streamlit 整合（第 4–5 章）"},
+    ])
+    st.dataframe(division_df, use_container_width=True, hide_index=True)
+
+    st.divider()
     col1, col2, col3 = st.columns(3)
     col1.metric("總交易明細筆數", f"{len(df):,} 筆")
     col2.metric("總銷售金額", f"${df['line_item_amount'].sum():,.2f}")
