@@ -86,8 +86,8 @@ def load_and_clean():
     df['hour'] = pd.to_datetime(df['transaction_time'], format='%H:%M:%S', errors='coerce').dt.hour
     df['line_profit'] = df['line_item_amount'] - (df['current_wholesale_price'] * df['quantity'])
 
-    # 識別 Neighborhood 欄位名稱（相容原始拼字 Neighorhood）
-    nb_col = 'Neighorhood' if 'Neighorhood' in outlet.columns else 'Neighborhood'
+    # 識別 Neighborhood 欄位名稱（相容原始拼字 Neighborhood）
+    nb_col = 'Neighborhood' if 'Neighborhood' in outlet.columns else 'Neighborhood'
     df = df.rename(columns={nb_col: 'Neighborhood'})
 
     pastry_m = (
@@ -95,7 +95,6 @@ def load_and_clean():
         .merge(outlet[['sales_outlet_id', nb_col]].rename(columns={nb_col: 'Neighborhood'}), on='sales_outlet_id', how='left')
     )
     return df, pastry_m, targets
-
 
 df, pastry_m, targets = load_and_clean()
 
@@ -114,8 +113,9 @@ if page == "1. 資料清理與問題解決":
     col3.metric("總銷售數量", f"{df['quantity'].sum():,} 件")
 
     st.markdown("""
-    ### 實務面臨的 4 大資料問題與解決方案
-    1. **跨表日期格式不統一**：`sales receipts` 為 `YYYY-MM-DD`，`Dates` 與 `pastry inventory` 為 `M/D/YYYY` → 使用 `pd.to_datetime()` 統一轉換。
-    2. **數值欄位夾帶符號**：`current_retail_price` 含 `$` 與空格，`% waste` 含 `%` → 使用 `.str.replace()` 清除後轉為 `float`。
-    3. **欄位名稱異常與空白值**：`sales targets` 含 `'merchandise _goal'` 多餘空格；`instore_yn` 含空白值 → 統一清除欄位空格並將遺漏值歸類為 `'Unknown'`。
-    4. **資料粒度不同**：逐筆交易明細 vs. 門市業績目標 → 先以 `groupby()` 彙總至門市層級，並確保 `sales targets` 依門市彙總後再進行合併。
+### 實務面臨的 4 大資料問題與解決方案
+1. **跨表日期格式不統一**：`sales receipts` 為 `YYYY-MM-DD`，`Dates` 與 `pastry inventory` 為 `M/D/YYYY` → 使用 `pd.to_datetime()` 統一轉換。
+2. **數值位元欄夾帶符號**：`current_retail_price` 含 `$` 與空格，`% waste` 含 `%` → 使用 `.str.replace()` 清除後轉為 `float`。
+3. **欄位名稱異常與空白值**：`sales targets` 含 `'merchandise _goal'` 多餘空格，`instore_yn` 含空白值 → 統一清除欄位空格並將遺漏值歸類為 `'Unknown'`。
+4. **資料粒度不同**：逐筆交易明細 vs. 門市業績目標 → 先以 `groupby()` 彙總至門市層級，並確保 `sales targets` 依門市彙總後再進行合併。
+""")
